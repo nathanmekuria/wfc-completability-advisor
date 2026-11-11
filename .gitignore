@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+generator/bin/
+data/
+runs/
+.pytest_cache/
