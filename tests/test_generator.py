@@ -1,0 +1,34 @@
+import os
+
+from wfc_advisor.games import MODELS, game
+from wfc_advisor.generator import check_levels, run
+from wfc_advisor.levels import read_levels, read_stats
+
+SMB = game("smb")
+ADVISOR = os.path.join(MODELS, "smb", "improved_s1.mlp")
+
+
+def test_same_seed_gives_same_levels(out):
+    first = run(SMB, "plain", 60, 5, 123, out("a"))
+    second = run(SMB, "plain", 60, 5, 123, out("b"))
+    assert open(first + ".levels").read() == open(second + ".levels").read()
+
+
+def test_levels_have_the_requested_size(out):
+    prefix = run(SMB, "plain", 80, 6, 7, out("plain"))
+    for _, flag, rows in read_levels(prefix + ".levels"):
+        if flag >= 0:
+            assert len(rows) == 14 and all(len(r) == 80 for r in rows)
+
+
+def test_rejection_only_returns_completable_levels(out):
+    prefix = run(SMB, "reject", 60, 5, 11, out("reject"))
+    assert all(s["ok"] == 1 for s in read_stats(prefix + ".jsonl"))
+    assert all(flag == 1 for _, flag, _ in read_levels(prefix + ".levels"))
+
+
+def test_check_mode_agrees_with_generator(out):
+    prefix = run(SMB, "plain", 60, 20, 99, out("plain"))
+    claimed = {s["i"]: s["ok"] for s in read_stats(prefix + ".jsonl")}
+    rechecked = read_stats(check_levels(SMB, prefix + ".levels", out("check")))
+    assert rechecked and all(r["ok"] == claimed[r["i"]] for r in rechecked)
