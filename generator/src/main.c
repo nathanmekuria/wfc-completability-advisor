@@ -1,0 +1,73 @@
+#include "wfc.h"
+
+extern double time_cap;
+extern long max_builds;
+long n_builds, n_contradictions;
+
+static int is_mode(const char *mode, const char *a, const char *b) {
+    return !strcmp(mode, a) || (b && !strcmp(mode, b));
+}
+
+static void prepare(const char *mode) {
+    win_cols = win_left + win_right;
+    n_features = TILE_ROWS * win_cols * N_CHANNELS;
+    n_hidden = 1;
+    cols = width - 1;
+    features = malloc(sizeof(float) * n_features);
+    hidden = malloc(sizeof(float) * 256);
+    grid_empty = malloc(TILE_ROWS * width);
+    grid_solid = malloc(TILE_ROWS * width);
+    grid_occupy = malloc(TILE_ROWS * width);
+    if (!build_initial_wave()) { fprintf(stderr, "initial wave contradiction\n"); exit(1); }
+}
+
+static int build_mode(const char *mode) {
+    return is_mode(mode, "rule", "rulerej") ? MODE_RULE : MODE_PLAIN;
+}
+
+static int retries(const char *mode) {
+    return is_mode(mode, "reject", NULL) || is_mode(mode, "rulerej", NULL);
+}
+
+static int repeated_builds(const char *mode, int n, double t0, int *furthest) {
+    int retry = retries(mode), ok = 0;
+    while (1) {
+        n_builds++;
+        if (!build(build_mode(mode), 0)) {
+            n_contradictions++;
+        } else {
+            ok = check_state(furthest);
+        }
+        if (!retry || ok) return ok;
+        if (n_builds >= max_builds || wall_seconds() - t0 > time_cap) return ok;
+    }
+}
+
+static int generate(const char *mode, int n, long seed, double t0, int *furthest) {
+    return repeated_builds(mode, n, t0, furthest);
+}
+
+int main(int argc, char **argv) {
+    if (argc < 7) { fprintf(stderr, "usage: wfc MODEL MODE WIDTH N SEED OUT [key=value ...]\n"); return 1; }
+    load_model(argv[1]);
+    const char *mode = argv[2];
+    if (is_mode(mode, "check", NULL)) return run_check_mode(argc, argv);
+    width = atoi(argv[3]);
+    int count = atoi(argv[4]);
+    long seed0 = atol(argv[5]);
+    parse_options(argc, argv);
+    prepare(mode);
+    open_outputs(argv[6], 0);
+    int retry = retries(mode);
+    for (int n = 0; n < count; n++) {
+        seed_random((u64)(seed0 + n));
+        double t0 = wall_seconds(), c0 = cpu_seconds();
+        n_decisions = n_scored = n_backtracks = n_restarts = n_checks = n_prunes = 0;
+        n_builds = n_contradictions = 0;
+        int furthest = 0, ok = generate(mode, n, seed0 + n, t0, &furthest);
+        write_stats(n, seed0 + n, ok, furthest, wall_seconds() - t0, cpu_seconds() - c0);
+        if (ok || !retry) write_level(n, ok);
+    }
+    close_outputs();
+    return 0;
+}
