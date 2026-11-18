@@ -44,6 +44,12 @@ static int repeated_builds(const char *mode, int n, double t0, int *furthest) {
 }
 
 static int generate(const char *mode, int n, long seed, double t0, int *furthest) {
+    if (is_mode(mode, "search", NULL)) {
+        n_builds = 1;
+        int ok = search_build(time_cap, t0);
+        if (ok) check_state(furthest);
+        return ok;
+    }
     return repeated_builds(mode, n, t0, furthest);
 }
 
