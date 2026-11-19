@@ -1,5 +1,6 @@
 #include "wfc.h"
 
+extern const char *advisor_path;
 extern double time_cap;
 extern long max_builds;
 long n_builds, n_contradictions;
@@ -9,9 +10,15 @@ static int is_mode(const char *mode, const char *a, const char *b) {
 }
 
 static void prepare(const char *mode) {
-    win_cols = win_left + win_right;
-    n_features = TILE_ROWS * win_cols * N_CHANNELS;
-    n_hidden = 1;
+    int needs_advisor = is_mode(mode, "adv", "advrej") || is_mode(mode, "advsearch", NULL);
+    if (needs_advisor) {
+        if (!advisor_path) { fprintf(stderr, "this mode needs mlp=PATH\n"); exit(1); }
+        load_advisor(advisor_path);
+    } else {
+        win_cols = win_left + win_right;
+        n_features = TILE_ROWS * win_cols * N_CHANNELS;
+        n_hidden = 1;
+    }
     cols = width - 1;
     features = malloc(sizeof(float) * n_features);
     hidden = malloc(sizeof(float) * 256);
@@ -22,11 +29,12 @@ static void prepare(const char *mode) {
 }
 
 static int build_mode(const char *mode) {
+    if (is_mode(mode, "adv", "advrej") || is_mode(mode, "advsearch", NULL)) return MODE_ADVISOR;
     return is_mode(mode, "rule", "rulerej") ? MODE_RULE : MODE_PLAIN;
 }
 
 static int retries(const char *mode) {
-    return is_mode(mode, "reject", NULL) || is_mode(mode, "rulerej", NULL);
+    return is_mode(mode, "reject", "advrej") || is_mode(mode, "rulerej", NULL);
 }
 
 static int repeated_builds(const char *mode, int n, double t0, int *furthest) {
@@ -44,7 +52,8 @@ static int repeated_builds(const char *mode, int n, double t0, int *furthest) {
 }
 
 static int generate(const char *mode, int n, long seed, double t0, int *furthest) {
-    if (is_mode(mode, "search", NULL)) {
+    if (is_mode(mode, "search", "advsearch")) {
+        search_mode = is_mode(mode, "advsearch", NULL) ? MODE_ADVISOR : MODE_PLAIN;
         n_builds = 1;
         int ok = search_build(time_cap, t0);
         if (ok) check_state(furthest);
