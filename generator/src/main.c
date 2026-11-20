@@ -38,14 +38,16 @@ static int retries(const char *mode) {
 }
 
 static int repeated_builds(const char *mode, int n, double t0, int *furthest) {
-    int retry = retries(mode), ok = 0;
+    int data_mode = is_mode(mode, "data", NULL), retry = retries(mode), ok = 0;
     while (1) {
         n_builds++;
-        if (!build(build_mode(mode), 0)) {
+        if (!build(build_mode(mode), data_mode)) {
             n_contradictions++;
+            if (data_mode) { n_builds--; continue; }
         } else {
             ok = check_state(furthest);
         }
+        if (data_mode) { write_samples(n, ok, *furthest); return ok; }
         if (!retry || ok) return ok;
         if (n_builds >= max_builds || wall_seconds() - t0 > time_cap) return ok;
     }
@@ -72,16 +74,17 @@ int main(int argc, char **argv) {
     long seed0 = atol(argv[5]);
     parse_options(argc, argv);
     prepare(mode);
-    open_outputs(argv[6], 0);
+    open_outputs(argv[6], is_mode(mode, "data", NULL));
     int retry = retries(mode);
     for (int n = 0; n < count; n++) {
         seed_random((u64)(seed0 + n));
         double t0 = wall_seconds(), c0 = cpu_seconds();
+        run_index = n;
         n_decisions = n_scored = n_backtracks = n_restarts = n_checks = n_prunes = 0;
         n_builds = n_contradictions = 0;
         int furthest = 0, ok = generate(mode, n, seed0 + n, t0, &furthest);
         write_stats(n, seed0 + n, ok, furthest, wall_seconds() - t0, cpu_seconds() - c0);
-        if (ok || !retry) write_level(n, ok);
+        if (!is_mode(mode, "data", NULL) && (ok || !retry)) write_level(n, ok);
     }
     close_outputs();
     return 0;
