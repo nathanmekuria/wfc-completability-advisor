@@ -32,3 +32,15 @@ def test_check_mode_agrees_with_generator(out):
     claimed = {s["i"]: s["ok"] for s in read_stats(prefix + ".jsonl")}
     rechecked = read_stats(check_levels(SMB, prefix + ".levels", out("check")))
     assert rechecked and all(r["ok"] == claimed[r["i"]] for r in rechecked)
+
+
+def test_advisor_beats_plain_wfc(out):
+    plain = read_stats(run(SMB, "plain", 100, 40, 5000, out("plain")) + ".jsonl")
+    steered = read_stats(run(SMB, "adv", 100, 40, 5000, out("adv"), mlp=ADVISOR, rows=3, **{"lambda": 4})
+                         + ".jsonl")
+    assert sum(s["ok"] for s in steered) > sum(s["ok"] for s in plain)
+
+
+def test_guided_backtracking_always_finishes(out):
+    prefix = run(SMB, "advsearch", 100, 5, 21, out("guided"), mlp=ADVISOR, rows=3, k=100, **{"lambda": 4})
+    assert all(s["ok"] == 1 for s in read_stats(prefix + ".jsonl"))
