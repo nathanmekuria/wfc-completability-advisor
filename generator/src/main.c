@@ -10,7 +10,7 @@ static int is_mode(const char *mode, const char *a, const char *b) {
 }
 
 static void prepare(const char *mode) {
-    int needs_advisor = is_mode(mode, "adv", "advrej") || is_mode(mode, "advsearch", NULL);
+    int needs_advisor = is_mode(mode, "adv", "advrej") || is_mode(mode, "smc", "advsearch");
     if (needs_advisor) {
         if (!advisor_path) { fprintf(stderr, "this mode needs mlp=PATH\n"); exit(1); }
         load_advisor(advisor_path);
@@ -26,10 +26,11 @@ static void prepare(const char *mode) {
     grid_solid = malloc(TILE_ROWS * width);
     grid_occupy = malloc(TILE_ROWS * width);
     if (!build_initial_wave()) { fprintf(stderr, "initial wave contradiction\n"); exit(1); }
+    if (is_mode(mode, "smc", NULL)) smc_allocate();
 }
 
 static int build_mode(const char *mode) {
-    if (is_mode(mode, "adv", "advrej") || is_mode(mode, "advsearch", NULL)) return MODE_ADVISOR;
+    if (is_mode(mode, "adv", "advrej") || is_mode(mode, "smc", "advsearch")) return MODE_ADVISOR;
     return is_mode(mode, "rule", "rulerej") ? MODE_RULE : MODE_PLAIN;
 }
 
@@ -54,6 +55,12 @@ static int repeated_builds(const char *mode, int n, double t0, int *furthest) {
 }
 
 static int generate(const char *mode, int n, long seed, double t0, int *furthest) {
+    if (is_mode(mode, "smc", NULL)) {
+        int pick = smc_batch((u64)seed * 0x2545F4914F6CDD1DULL + 12345, &smc_ess, &smc_ok);
+        n_builds = n_particles;
+        if (pick >= 0) *furthest = smc_activate(pick);
+        return pick >= 0;
+    }
     if (is_mode(mode, "search", "advsearch")) {
         search_mode = is_mode(mode, "advsearch", NULL) ? MODE_ADVISOR : MODE_PLAIN;
         n_builds = 1;
@@ -82,9 +89,11 @@ int main(int argc, char **argv) {
         run_index = n;
         n_decisions = n_scored = n_backtracks = n_restarts = n_checks = n_prunes = 0;
         n_builds = n_contradictions = 0;
+        smc_ess = 0; smc_ok = 0;
         int furthest = 0, ok = generate(mode, n, seed0 + n, t0, &furthest);
         write_stats(n, seed0 + n, ok, furthest, wall_seconds() - t0, cpu_seconds() - c0);
         if (!is_mode(mode, "data", NULL) && (ok || !retry)) write_level(n, ok);
+        if (is_mode(mode, "smc", NULL)) smc_restore_globals();
     }
     close_outputs();
     return 0;
