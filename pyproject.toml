@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wfc-advisor"
+version = "1.0.0"
+description = "Steering WaveFunctionCollapse toward completable platformer levels with a learned advisor"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Nathan Mekuria" }, { name = "Aditi Vidyarthi" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4", "matplotlib>=3.8", "pillow>=10.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[project.scripts]
+wfc-advisor = "wfc_advisor.cli:main"
+
+[tool.setuptools]
+packages = ["wfc_advisor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
