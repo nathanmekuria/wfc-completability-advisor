@@ -44,3 +44,9 @@ def test_advisor_beats_plain_wfc(out):
 def test_guided_backtracking_always_finishes(out):
     prefix = run(SMB, "advsearch", 100, 5, 21, out("guided"), mlp=ADVISOR, rows=3, k=100, **{"lambda": 4})
     assert all(s["ok"] == 1 for s in read_stats(prefix + ".jsonl"))
+
+
+def test_designer_constraint_is_respected(out):
+    from wfc_advisor.mario_metrics import longest_flat
+    prefix = run(SMB, "search", 100, 5, 31, out("cons"), k=30, cons=20)
+    assert all(longest_flat(rows) <= 20 for _, flag, rows in read_levels(prefix + ".levels") if flag == 1)
