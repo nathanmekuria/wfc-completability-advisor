@@ -50,3 +50,10 @@ def test_designer_constraint_is_respected(out):
     from wfc_advisor.mario_metrics import longest_flat
     prefix = run(SMB, "search", 100, 5, 31, out("cons"), k=30, cons=20)
     assert all(longest_flat(rows) <= 20 for _, flag, rows in read_levels(prefix + ".levels") if flag == 1)
+
+
+def test_kid_icarus_levels_are_vertical(out):
+    ki = game("ki")
+    prefix = run(ki, "search", 30, 3, 70000000, out("ki"), k=1)
+    for _, flag, rows in read_levels(prefix + ".levels", 16):
+        assert flag == 1 and len(rows) == 16 and len(rows[0]) == 30
