@@ -30,6 +30,16 @@ def experiment(a):
     run_suite(game(a.game), a.methods.split(","), ints(a.widths), a.levels, a.out, a.workers, a.seed, a.constraint)
 
 
+def summarize(a):
+    from .summary import summarize as run
+    run(a.results, game(a.game), a.out)
+
+
+def figure(a):
+    from .figures import cost_figure
+    cost_figure(a.summary, a.out, a.methods.split(","))
+
+
 def parser():
     p = argparse.ArgumentParser(prog="wfc-advisor")
     sub = p.add_subparsers(dest="command", required=True)
@@ -42,6 +52,9 @@ def parser():
         experiment: [("--methods", "plain,reject,reject2,searchT,advM4s1,advsearchM4s1"), ("--widths", "100,200"),
                      ("--levels", 200), ("--out", "runs/results"), ("--workers", 2), ("--seed", 1),
                      ("--constraint", None)],
+        summarize: [("--results", "runs/results"), ("--out", "runs/summary")],
+        figure: [("--summary", "runs/summary/summary.json"), ("--out", "runs/summary/cost.png"),
+                 ("--methods", "reject,searchT,advM4s1,advsearchM4s1")],
     }
     for fn, options in specs.items():
         s = sub.add_parser(fn.__name__.replace("_", "-"))
