@@ -35,6 +35,14 @@ def summarize(a):
     run(a.results, game(a.game), a.out)
 
 
+def render(a):
+    from .levels import playable
+    from .render import save_strip
+    levels = playable(a.levels, game(a.game))
+    save_strip(levels[a.index], a.game, a.out, a.scale)
+    print("wrote", a.out)
+
+
 def figure(a):
     from .figures import cost_figure
     cost_figure(a.summary, a.out, a.methods.split(","))
@@ -53,6 +61,7 @@ def parser():
                      ("--levels", 200), ("--out", "runs/results"), ("--workers", 2), ("--seed", 1),
                      ("--constraint", None)],
         summarize: [("--results", "runs/results"), ("--out", "runs/summary")],
+        render: [("--levels", None), ("--index", 0), ("--out", "level.png"), ("--scale", 2)],
         figure: [("--summary", "runs/summary/summary.json"), ("--out", "runs/summary/cost.png"),
                  ("--methods", "reject,searchT,advM4s1,advsearchM4s1")],
     }
