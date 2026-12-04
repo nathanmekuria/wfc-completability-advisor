@@ -48,6 +48,11 @@ def figure(a):
     cost_figure(a.summary, a.out, a.methods.split(","))
 
 
+def playtest(a):
+    from .playtest import convert_file
+    print("wrote", convert_file(a.levels, a.out, a.solid_cannons))
+
+
 def parser():
     p = argparse.ArgumentParser(prog="wfc-advisor")
     sub = p.add_subparsers(dest="command", required=True)
@@ -62,6 +67,7 @@ def parser():
                      ("--constraint", None)],
         summarize: [("--results", "runs/results"), ("--out", "runs/summary")],
         render: [("--levels", None), ("--index", 0), ("--out", "level.png"), ("--scale", 2)],
+        playtest: [("--levels", None), ("--out", "runs/playtest"), ("--solid-cannons", False)],
         figure: [("--summary", "runs/summary/summary.json"), ("--out", "runs/summary/cost.png"),
                  ("--methods", "reject,searchT,advM4s1,advsearchM4s1")],
     }
