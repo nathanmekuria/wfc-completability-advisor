@@ -1,0 +1,5 @@
+.git
+runs
+data
+generator/bin
+**/__pycache__
