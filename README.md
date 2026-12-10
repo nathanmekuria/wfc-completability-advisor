@@ -115,7 +115,7 @@ python -m wfc_advisor train --seed 1 --data runs/data --out runs/advisors
 If you use this code, please cite the repository:
 
 ```bibtex
-@software{nathan,
+@software{2026wfcadvisor,
   author  = {Mekuria, Nathan and Vidyarthi, Aditi},
   title   = {{WFC} Completability Advisor: Steering {WaveFunctionCollapse} toward Completable Platformer Levels},
   year    = {2026},
