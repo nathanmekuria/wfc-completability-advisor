@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "WFC Completability Advisor: steering WaveFunctionCollapse toward completable platformer levels"
+type: software
+version: 1.0.0
+date-released: 2026-12-10
+license: MIT
+authors:
+  - family-names: Mekuria
+    given-names: Nathan
+    affiliation: University of Alberta
+  - family-names: Vidyarthi
+    given-names: Aditi
+    affiliation: University of Alberta
+keywords:
+  - procedural content generation
+  - WaveFunctionCollapse
+  - PCGML
+  - level generation
+repository-code: "https://github.com/nathanmekuria/wfc-completability-advisor"

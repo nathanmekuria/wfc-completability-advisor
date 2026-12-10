@@ -110,6 +110,22 @@ python -m wfc_advisor train --seed 1 --data runs/data --out runs/advisors
 
 `python -m wfc_advisor playtest --levels runs/demo/advM4s1_w300.levels` converts levels to the [Mario AI Framework](https://github.com/amidos2006/Mario-AI-Framework) format. `playtest/Runner.java` plays them with Robin Baumgarten's A* agent; compile it against the framework (we used commit `b0f01f2`) and run `java Runner NAME manifest.tsv 400 out.jsonl`.
 
+## Citing
+
+If you use this code, please cite the repository:
+
+```bibtex
+@software{mekuria2026wfcadvisor,
+  author  = {Mekuria, Nathan and Vidyarthi, Aditi},
+  title   = {{WFC} Completability Advisor: Steering {WaveFunctionCollapse} toward Completable Platformer Levels},
+  year    = {2026},
+  version = {1.0.0},
+  license = {MIT}
+}
+```
+
+GitHub also reads `CITATION.cff` and shows a "Cite this repository" button.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The VGLC levels and the Mario AI Framework have their own licenses. The tile art in the renders was drawn in code for this project and does not use any game's graphics.
